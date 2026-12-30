@@ -151,7 +151,9 @@ C toolchain and are therefore skipped in cgo-free cross builds.
 
 ## Releasing
 
-Push a tag. The release workflow builds, attests and publishes from it:
+In the Actions tab, run **Cut release** on `main` and enter the tag. It creates
+the tag there and starts the Release workflow on it, which builds, attests and
+publishes. Pushing a tag yourself does the same:
 
     git tag v1.2.3
     git push origin v1.2.3
@@ -160,9 +162,9 @@ A tag with a `-` in it (`v1.2.3-rc.1`) is published as a prerelease. The workflo
 stops before building if the tag is not `vMAJOR.MINOR.PATCH[-prerelease]` or
 already has a release.
 
-It runs as it was at the tag. To retry after a transient failure, re-run it, or
-start it by hand with the tag selected as the ref. If the workflow itself was at
-fault, fix it and push a new tag.
+Release runs as it was at the tag. To retry after a transient failure, re-run it,
+or start it by hand with the tag selected as the ref — Cut release refuses a tag
+that already exists. If the workflow itself was at fault, fix it and use a new tag.
 
 ## License
 
