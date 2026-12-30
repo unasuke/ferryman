@@ -16,8 +16,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
           cache: true
@@ -49,14 +49,14 @@ jobs:
     permissions:
       contents: write # PR ブランチへ push する
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           # pull_request の既定はマージコミットの detached HEAD で、push し返せない。
           # 同一リポジトリの PR のときだけブランチ本体を取る。fork の PR では
           # head_ref はこのリポジトリに存在せず、そもそもトークンが read-only。
           # push イベントでは pull_request が null なので既定 (空) に落ちる
           ref: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
           cache: true
