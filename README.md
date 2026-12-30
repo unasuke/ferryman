@@ -39,11 +39,20 @@ crossing, `local_addr → remote_addr`.
 
 ## Install
 
-Each release ships one asset per OS (see [Releases](../../releases)):
+Each release ships these assets (see [Releases](../../releases)):
 
-    ferryman_<tag>_darwin_arm64.app.zip   macOS (Apple Silicon) — a .app bundle
+    ferryman_<tag>_darwin_arm64.app.zip      macOS (Apple Silicon) — a .app bundle
     ferryman_<tag>_linux_amd64
-    ferryman_<tag>_windows_amd64.exe
+    ferryman_<tag>_windows_amd64_setup.exe   Windows installer
+    ferryman_<tag>_windows_amd64.exe         the same program, without installing
+
+**Windows.** The installer needs no administrator rights: it installs for the
+current user, under `%LocalAppData%\Programs\Ferryman`, and adds a Start menu entry.
+Run a newer one to update; it closes a running Ferryman first. Uninstalling leaves
+your `config.json` in place (see [Config](#config)).
+
+Neither file is code-signed, so SmartScreen warns about a downloaded copy. To run it
+anyway, choose "More info", then "Run anyway".
 
 **macOS.** Unzip and move `Ferryman.app` to `/Applications`. The bundle is only
 *ad-hoc* signed — there is no Apple Developer ID behind this project, so it is not
@@ -97,8 +106,13 @@ On Windows, `script/package-windows.sh` is the same pairing — it builds what a
 release ships, and the workflow's Windows leg runs it (needs bash, e.g. Git Bash):
 
     script/package-windows.sh v1.2.3   # -> dist/ferryman_v1.2.3_windows_amd64.exe
+                                       #    dist/ferryman_v1.2.3_windows_amd64_setup.exe
 
-Two things it does that a plain `go build` does not. It links with the
+The installer, defined in `script/ferryman.iss`, needs
+[Inno Setup 6](https://jrsoftware.org/isinfo.php). If it is not in its default
+location, set `ISCC` to the path of `ISCC.exe`.
+
+Two things the script does that a plain `go build` does not. It links with the
 `windowsgui` subsystem, without which a command-prompt window opens alongside
 the GUI:
 
