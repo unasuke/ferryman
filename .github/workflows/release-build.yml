@@ -52,7 +52,7 @@ jobs:
             -o "dist/ferryman_${VERSION}_${{ matrix.goos }}_${{ matrix.goarch }}" ./cmd/ferryman
       # macOS と Windows の配布物はスクリプト経由。アイコンやサブシステムといった
       # 素の go build にない手順が要るので、手元でも同じものを作れるようにしてある
-      # （darwin: .app バンドルの zip、windows: アイコン付き .exe）
+      # （darwin: .app バンドルの zip、windows: アイコン付き .exe とそのインストーラー）
       - if: matrix.goos == 'darwin'
         run: script/package-macos.sh "$VERSION"
       - if: matrix.goos == 'windows'
