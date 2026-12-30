@@ -55,6 +55,20 @@ attribute is cleared:
 Or, without the terminal: try to open it, then allow it under
 System Settings → Privacy & Security → "Open Anyway".
 
+### Verifying a download
+
+Check which tag and workflow a file was built from with the
+[GitHub CLI](https://cli.github.com/):
+
+    gh attestation verify ferryman_v1.2.3_linux_amd64 --repo unasuke/ferryman \
+      --source-ref refs/tags/v1.2.3 \
+      --signer-workflow unasuke/ferryman/.github/workflows/release-build.yml
+
+On macOS, verify the `.app.zip` before unzipping it — the
+[attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
+covers the zip, not the `.app` inside. It says where a file was built, and is not
+a code signature: Gatekeeper and SmartScreen still warn.
+
 ## Build
 
 First fetch deps:
@@ -134,6 +148,21 @@ The `forwarder` tests are self-contained: the end-to-end test stands up an
 in-process SSH server and bridges a `direct-tcpip` channel to a local echo
 server, so nothing outside loopback is touched. `-race` and the GUI tests need a
 C toolchain and are therefore skipped in cgo-free cross builds.
+
+## Releasing
+
+Push a tag. The release workflow builds, attests and publishes from it:
+
+    git tag v1.2.3
+    git push origin v1.2.3
+
+A tag with a `-` in it (`v1.2.3-rc.1`) is published as a prerelease. The workflow
+stops before building if the tag is not `vMAJOR.MINOR.PATCH[-prerelease]` or
+already has a release.
+
+It runs as it was at the tag. To retry after a transient failure, re-run it, or
+start it by hand with the tag selected as the ref. If the workflow itself was at
+fault, fix it and push a new tag.
 
 ## License
 
