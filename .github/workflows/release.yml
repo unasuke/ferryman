@@ -15,7 +15,7 @@ concurrency:
 jobs:
   # ビルド前に、タグの形式と Release の重複を弾く
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       contents: read
     env:
