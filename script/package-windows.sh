@@ -6,7 +6,7 @@
 # version は tag と同じ形式（v1.2.3 / v1.2.3-rc.1）。省略時は v0.0.0-dev。
 # 成果物は dist/ferryman_<version>_windows_amd64.exe。
 #
-# Release ワークフロー（.github/workflows/release.yml）の Windows ジョブはこれを
+# Release ワークフロー（.github/workflows/release-build.yml）の Windows ジョブはこれを
 # 呼ぶだけにしてある。手元で配布物と同じものを作って確かめられるようにするため。
 set -euox pipefail
 

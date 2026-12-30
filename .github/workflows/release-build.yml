@@ -1,0 +1,84 @@
+# release.yml から呼ばれる。ビルドと証明を呼び出し元から切り離しておくことで、
+# attestation の署名者がこのファイルに定まり、検証側は --signer-workflow で
+# 「この手順でビルドされたもの」だけを受け入れられる（SLSA Build Level 3）
+name: Release build
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            goos: linux
+            goarch: amd64
+          - os: windows-latest
+            goos: windows
+            goarch: amd64
+          - os: macos-latest
+            goos: darwin
+            goarch: arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      # go-gl/glfw v3.4 はタグ指定なしだと X11 と Wayland の両方をコンパイルするため
+      # xorg-dev に加えて Wayland 側 (libwayland-dev, libxkbcommon-dev) も必要
+      - if: matrix.goos == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
+      # GUI (cgo, native)
+      # 出力名は Release アセット名そのもの（ferryman_<tag>_<goos>_<goarch>）
+      - if: matrix.goos == 'linux'
+        run: |
+          mkdir -p dist
+          # -v はコンパイル中のパッケージ名を流す。cgo で glfw をビルドする間は
+          # 無出力の時間が長く、ログ上で停止と区別が付かないため
+          go build -v -ldflags "-X main.version=${VERSION}" \
+            -o "dist/ferryman_${VERSION}_${{ matrix.goos }}_${{ matrix.goarch }}" ./cmd/ferryman
+      # macOS と Windows の配布物はスクリプト経由。アイコンやサブシステムといった
+      # 素の go build にない手順が要るので、手元でも同じものを作れるようにしてある
+      # （darwin: .app バンドルの zip、windows: アイコン付き .exe）
+      - if: matrix.goos == 'darwin'
+        run: script/package-macos.sh "$VERSION"
+      - if: matrix.goos == 'windows'
+        shell: bash
+        run: script/package-windows.sh "$VERSION"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ferryman-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+
+  # go-winres や fyne といったビルド用のツールが動くジョブに署名権限を渡さないよう、
+  # 分けてある
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Sigstore の署名証明書を取得する
+      attestations: write # attestation を保存する
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          path: assets
+          pattern: ferryman-*
+          merge-multiple: true
+      - uses: actions/attest@v4.2.2
+        with:
+          subject-path: assets/*

@@ -7,7 +7,7 @@
 # 成果物は dist/ferryman_<version>_darwin_<arch>.app.zip、
 # 中間物（素のバイナリと Ferryman.app）は build/macos/ に残る。
 #
-# Release ワークフロー（.github/workflows/release.yml）の macOS ジョブはこれを
+# Release ワークフロー（.github/workflows/release-build.yml）の macOS ジョブはこれを
 # 呼ぶだけにしてある。手元で配布物と同じものを作って確かめられるようにするため。
 set -euox pipefail
 
