@@ -6,6 +6,7 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
+    '.github/workflows/cut-release.yml': []
     '.github/workflows/release-build.yml':
         - 'actions/attest@v4.2.2'
         - 'actions/checkout@v7.0.1'

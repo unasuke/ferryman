@@ -1,0 +1,40 @@
+name: Cut release
+
+# 画面からリリースするための入口。main にタグを打ち、そのタグで release.yml を起動する。
+# ビルドと公開は release.yml に任せる
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.2.3 / v1.2.3-rc.1)"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # タグを作る
+      actions: write # release.yml を起動する
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      # release.yml の check でも同じ検査をするが、そこで落ちるとタグだけが残る
+      - run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Run this workflow on main, not on $GITHUB_REF"; exit 1
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid tag: $TAG (expected vMAJOR.MINOR.PATCH[-prerelease])"; exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"; exit 1
+          fi
+      # 同名のタグが既にあれば API がエラーを返し、ここで止まる
+      - run: gh api "repos/${GH_REPO}/git/refs" -f "ref=refs/tags/${TAG}" -f "sha=${GITHUB_SHA}"
+      # GITHUB_TOKEN で作ったタグは release.yml の push トリガーを発火しない
+      - run: gh workflow run release.yml --ref "$TAG"
